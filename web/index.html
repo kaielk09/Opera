@@ -33,7 +33,7 @@ footer{margin-top:42px;color:#747987;font-size:11px}.footlinks{display:flex;just
 <header><div class="brand"><div class="logo"></div><span>OPERA</span></div><div class="status"><i class="dot"></i> SILNIK ONLINE</div></header>
 <main>
 <div class="eyebrow">Twoja przestrzeń w sieci</div><h1>Otwórz świat.<br><span>Bez granic.</span></h1>
-<p class="subtitle">Szukaj, odkrywaj i przechodź do ulubionych stron. Wybierz wyszukiwarkę i wpisz, czego szukasz.</p>
+<p class="subtitle">Szukaj w Qwant, odkrywaj internet i otwieraj strony bezpośrednio z wyników.</p>
 <form class="search" id="searchForm">
 <input id="query" autocomplete="off" placeholder="Wpisz, czego szukasz w internecie..." aria-label="Szukaj lub wpisz adres">
 <button type="submit">SZUKAJ ↗</button></form>
@@ -48,7 +48,7 @@ footer{margin-top:42px;color:#747987;font-size:11px}.footlinks{display:flex;just
 <a class="tile" href="https://github.com" target="_blank" rel="noopener"><span class="glyph">⌘</span><b>GitHub</b><small>Projekty i kod</small></a>
 <a class="tile" href="https://www.wikipedia.org" target="_blank" rel="noopener"><span class="glyph">W</span><b>Wikipedia</b><small>Wiedza i informacje</small></a>
 </div>
-<footer>OPERA WEB ENGINE · TERMUX + CLOUDFLARE TUNNEL<div class="footlinks"><a href="https://www.google.com" target="_blank" rel="noopener">Google</a><a href="https://duckduckgo.com" target="_blank" rel="noopener">Prywatne wyszukiwanie</a></div></footer>
+<footer>OPERA WEB ENGINE · TERMUX + CLOUDFLARE TUNNEL<div class="footlinks"><a href="https://www.qwant.com" target="_blank" rel="noopener">Qwant</a></div></footer>
 </main>
 <script>
 const form=document.getElementById('searchForm');
@@ -65,7 +65,7 @@ function renderResults(data){
  panel.hidden=false; heading.textContent=data.results.length+' WYNIKÓW DLA: '+data.query; list.replaceChildren();
  if(!data.results.length){showMessage(data.message||'Nie znaleziono wyników.');return;}
  for(const item of data.results){
-  const link=document.createElement('a'); link.className='result'; link.href='/go?url='+encodeURIComponent(item.url); link.target='_self';
+  const link=document.createElement('a'); link.className='result'; link.href=item.url; link.target='_self'; link.rel='noopener noreferrer';
   const title=document.createElement('span'); title.className='result-title'; title.textContent=item.title;
   const url=document.createElement('span'); url.className='result-url'; url.textContent=hostOf(item.url);
   const snippet=document.createElement('span'); snippet.className='result-snippet'; snippet.textContent=item.snippet||'Otwórz stronę, aby zobaczyć więcej.';

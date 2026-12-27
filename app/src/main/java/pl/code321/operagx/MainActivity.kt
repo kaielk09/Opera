@@ -92,7 +92,7 @@ class MainActivity : Activity() {
             setPadding(10, 11, 8, 11)
             setBackgroundColor(Color.TRANSPARENT)
             imeOptions = EditorInfo.IME_ACTION_GO
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
+            inputType = android.text.InputType.TYPE_CLASS_TEXT
             setOnEditorActionListener { _, actionId, _ ->
                 if (actionId == EditorInfo.IME_ACTION_GO || actionId == EditorInfo.IME_ACTION_SEARCH) {
                     navigate(address.text.toString())

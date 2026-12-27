@@ -5,70 +5,60 @@ from html.parser import HTMLParser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import parse_qs, quote_plus, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
-class DuckDuckGoParser(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.results = []
-        self.title = None
-        self.snippet = None
-        self.in_title = False
-        self.in_snippet = False
-    def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
-        classes = attrs.get("class", "").split()
-        if tag == "a" and "result__a" in classes:
-            self.title = {"href": attrs.get("href", ""), "text": []}
-            self.in_title = True
-        if "result__snippet" in classes:
-            self.snippet = []
-            self.in_snippet = True
-    def handle_data(self, data):
-        if self.in_title and self.title is not None:
-            self.title["text"].append(data)
-        if self.in_snippet and self.snippet is not None:
-            self.snippet.append(data)
-    def handle_endtag(self, tag):
-        if tag == "a" and self.in_title:
-            title = " ".join("".join(self.title["text"]).split())
-            if title and self.title["href"]:
-                self.results.append({"url": self.title["href"], "title": title, "snippet": ""})
-            self.title = None
-            self.in_title = False
-        if tag in ("div", "a", "span") and self.in_snippet:
-            snippet = " ".join("".join(self.snippet or []).split())
-            if snippet and self.results and not self.results[-1]["snippet"]:
-                self.results[-1]["snippet"] = snippet
-            self.snippet = None
-            self.in_snippet = False
-
 def search_web(query):
-    url = "https://html.duckduckgo.com/html/?q=" + quote_plus(query)
+    """Pobiera wyniki z Qwant i zwraca je do własnego interfejsu Opera."""
+    params = {
+        "q": query,
+        "count": 10,
+        "locale": "pl_PL",
+        "offset": 0,
+        "tgp": 1,
+        "device": "desktop",
+        "safesearch": 1,
+    }
+    url = "https://api.qwant.com/v3/search/web?" + urlencode(params)
     req = Request(url, headers={
-        "User-Agent": "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36",
-        "Accept": "text/html,application/xhtml+xml",
-        "Accept-Language": "pl-PL,pl;q=0.9,en;q=0.8"})
-    with urlopen(req, timeout=15) as response:
-        page = response.read(2500000).decode("utf-8", errors="replace")
-    parser = DuckDuckGoParser()
-    parser.feed(page)
+        "User-Agent": "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36",
+        "Accept": "application/json, text/plain, */*",
+        "Accept-Language": "pl-PL,pl;q=0.9,en;q=0.8",
+        "Origin": "https://www.qwant.com",
+        "Referer": "https://www.qwant.com/",
+    })
+    with urlopen(req, timeout=20) as response:
+        payload = json.loads(response.read(3000000).decode("utf-8", errors="replace"))
+
+    if payload.get("status") != "success":
+        details = payload.get("data", {}).get("message", "Qwant nie zwrócił wyników.")
+        raise RuntimeError(str(details))
+
+    data = payload.get("data", {}).get("result", {}).get("items", {})
+    mainline = data.get("mainline", []) if isinstance(data, dict) else []
     results = []
-    for item in parser.results:
-        href = item["url"]
-        parts = urlsplit(href)
-        if parts.netloc.endswith("duckduckgo.com"):
-            redirected = parse_qs(parts.query).get("uddg", [])
-            if redirected:
-                href = redirected[0]
-        if href.startswith("//"):
-            href = "https:" + href
-        if urlsplit(href).scheme not in ("http", "https"):
+    if isinstance(mainline, dict):
+        mainline = list(mainline.values())
+
+    for section in mainline:
+        if not isinstance(section, dict) or section.get("type") != "web":
             continue
-        item["url"] = href
-        results.append(item)
-    return results[:15]
+        for item in section.get("items", []):
+            if not isinstance(item, dict):
+                continue
+            title = " ".join(str(item.get("title", "")).split())
+            destination = str(item.get("url", "")).strip()
+            parts = urlsplit(destination)
+            if not title or parts.scheme not in ("http", "https") or not parts.netloc:
+                continue
+            results.append({
+                "title": title,
+                "url": destination,
+                "snippet": " ".join(str(item.get("desc", "")).split()),
+            })
+            if len(results) >= 15:
+                return results
+    return results
 
 class Handler(SimpleHTTPRequestHandler):
     server_version = "OperaWebEngine/1.1"
@@ -85,7 +75,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         path = urlsplit(self.path)
         if path.path == "/health":
-            self.send_json(200, {"status": "ok", "engine": "opera-termux", "search": "ready"})
+            self.send_json(200, {"status": "ok", "engine": "opera-termux", "search": "Qwant"})
             return
         if path.path == "/go":
             destination = parse_qs(path.query).get("url", [""])[0].strip()
@@ -111,8 +101,8 @@ class Handler(SimpleHTTPRequestHandler):
                 results = search_web(query)
                 self.send_json(200, {"query": query, "results": results,
                     "message": "" if results else "Brak wyników. Spróbuj inaczej sformułować zapytanie."})
-            except (HTTPError, URLError, TimeoutError, OSError) as exc:
-                print(f"[SEARCH] {type(exc).__name__}: {exc}", flush=True)
+            except (HTTPError, URLError, TimeoutError, OSError, ValueError, RuntimeError) as exc:
+                print(f"[SEARCH] Qwant {type(exc).__name__}: {exc}", flush=True)
                 self.send_json(502, {"error": "Nie udało się pobrać wyników. Sprawdź połączenie i spróbuj ponownie."})
             return
         super().do_GET()

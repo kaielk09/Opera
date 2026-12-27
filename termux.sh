@@ -3,7 +3,14 @@ set -Eeuo pipefail
 APP_DIR="$(cd "$(dirname "$0")" && pwd)"
 WEB_DIR="$APP_DIR/web"
 HOST="127.0.0.1"
-PORT="8765"
+PORT=""
+for candidate in $(seq 8765 8775); do
+  if python -c 'import socket,sys; s=socket.socket(); s.settimeout(.2); r=s.connect_ex(("127.0.0.1",int(sys.argv[1]))); s.close(); sys.exit(0 if r else 1)' "$candidate"; then
+    PORT="$candidate"
+    break
+  fi
+done
+[ -n "$PORT" ] || { echo "[ERROR] Porty 8765-8775 są zajęte. Zamknij poprzedni serwer Opera i spróbuj ponownie."; exit 1; }
 URL="http://$HOST:$PORT"
 SERVER_PID=""
 CMD="start"
@@ -32,6 +39,7 @@ install_dependencies() {
 start_engine() {
   [ -f "$WEB_DIR/index.html" ] || { echo "[ERROR] Nie znaleziono katalogu web."; exit 1; }
   echo "[INFO] Start lokalnego silnika: $URL"
+  echo "[INFO] Wybrany wolny port: $PORT"
   cd "$WEB_DIR"
   python server.py --host "$HOST" --port "$PORT" &
   SERVER_PID=$!

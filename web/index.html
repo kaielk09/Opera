@@ -14,13 +14,20 @@ h1{font-size:clamp(38px,8vw,66px);line-height:1.04;letter-spacing:-2.8px;margin:
 .subtitle{color:var(--muted);margin:0 auto 34px;max-width:520px}
 .search{display:flex;gap:8px;padding:8px;background:#1a1c25;border:1px solid #3a3d49;border-radius:17px;box-shadow:0 18px 70px #0008;max-width:760px;margin:auto}
 input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:var(--text);padding:13px 12px;font:inherit;font-size:16px}
-select{max-width:145px;background:var(--panel2);border:1px solid #393d49;color:var(--text);border-radius:11px;padding:0 10px;font-weight:650}
 button{border:0;border-radius:11px;background:var(--red);color:white;padding:0 22px;font-weight:800;font-size:14px;cursor:pointer;transition:.18s}button:hover{filter:brightness(1.12);transform:translateY(-1px)}
 .hint{font-size:12px;color:#858b99;margin:12px 0 42px}.section-title{text-align:left;font-size:12px;color:#aeb3bf;letter-spacing:1.5px;font-weight:800;margin:0 0 12px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:left}.tile{min-height:112px;padding:17px;border-radius:15px;background:linear-gradient(145deg,#222530,#181a22);border:1px solid #ffffff12;text-decoration:none;color:var(--text);transition:.18s}
 .tile:hover{border-color:#ff315277;transform:translateY(-3px)}.tile b{display:block;font-size:15px;margin:10px 0 2px}.tile small{color:var(--muted);font-size:11px}.glyph{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#ff31521a;color:#ff7187;font-weight:900}
 footer{margin-top:42px;color:#747987;font-size:11px}.footlinks{display:flex;justify-content:center;gap:18px;margin-top:8px}.footlinks a{color:#a1a6b2;text-decoration:none}
-@media(max-width:620px){header{padding:0 15px}.status{font-size:10px}main{padding-top:68px}.search{flex-wrap:wrap;border-radius:14px}.search input{flex-basis:100%;padding:11px 9px}.search select{height:44px;flex:1;max-width:none}.search button{height:44px}.tiles{grid-template-columns:repeat(2,1fr)}h1{letter-spacing:-1.7px}}
+@media(max-width:620px){header{padding:0 15px}.status{font-size:10px}main{padding-top:68px}.search{flex-wrap:wrap;border-radius:14px}.search input{flex-basis:100%;padding:11px 9px}.search button{height:44px}.tiles{grid-template-columns:repeat(2,1fr)}h1{letter-spacing:-1.7px}}
+.results-panel{max-width:760px;margin:34px auto 38px;text-align:left}
+.results-heading{color:#c3c7d1;font-size:13px;font-weight:750;margin:0 0 14px}
+.result{display:block;padding:17px 18px;margin:0 0 10px;border:1px solid #ffffff15;border-radius:13px;background:#191b23;text-decoration:none;color:var(--text);transition:.15s}
+.result:hover{border-color:#ff315277;background:#20222c}
+.result-title{display:block;color:#ff7187;font-size:17px;font-weight:750;margin-bottom:5px}
+.result-url{display:block;color:#8dcda6;font-size:11px;overflow-wrap:anywhere;margin-bottom:7px}
+.result-snippet{display:block;color:#b5bac6;font-size:13px;line-height:1.55}
+.search-message{padding:20px;border-radius:12px;background:#191b23;color:#b5bac6;border:1px solid #ffffff15}
 </style></head>
 <body>
 <header><div class="brand"><div class="logo"></div><span>OPERA</span></div><div class="status"><i class="dot"></i> SILNIK ONLINE</div></header>
@@ -29,10 +36,11 @@ footer{margin-top:42px;color:#747987;font-size:11px}.footlinks{display:flex;just
 <p class="subtitle">Szukaj, odkrywaj i przechodź do ulubionych stron. Wybierz wyszukiwarkę i wpisz, czego szukasz.</p>
 <form class="search" id="searchForm">
 <input id="query" autocomplete="off" placeholder="Szukaj w internecie lub wpisz adres..." aria-label="Szukaj lub wpisz adres">
-<select id="engine" aria-label="Wyszukiwarka">
-<option value="google">Google</option><option value="bing">Bing</option><option value="ddg">DuckDuckGo</option><option value="brave">Brave</option><option value="ecosia">Ecosia</option><option value="startpage">Startpage</option><option value="qwant">Qwant</option>
-</select><button type="submit">SZUKAJ ↗</button></form>
-<div class="hint">Wyniki otworzą się w nowej karcie. Możesz też wpisać adres strony, np. wikipedia.org</div>
+<button type="submit">SZUKAJ ↗</button></form>
+<div class="hint">Wyniki wyszukiwania pojawią się tutaj. Wyszukiwarka: DuckDuckGo.</div>
+<section id="resultsPanel" class="results-panel" hidden aria-live="polite">
+<div class="results-heading" id="resultsHeading"></div><div id="resultsList"></div>
+</section>
 <div class="section-title">SZYBKI DOSTĘP</div>
 <div class="tiles">
 <a class="tile" href="https://www.youtube.com" target="_blank" rel="noopener"><span class="glyph">▶</span><b>YouTube</b><small>Filmy i kanały</small></a>
@@ -43,23 +51,38 @@ footer{margin-top:42px;color:#747987;font-size:11px}.footlinks{display:flex;just
 <footer>OPERA WEB ENGINE · TERMUX + CLOUDFLARE TUNNEL<div class="footlinks"><a href="https://www.google.com" target="_blank" rel="noopener">Google</a><a href="https://duckduckgo.com" target="_blank" rel="noopener">Prywatne wyszukiwanie</a></div></footer>
 </main>
 <script>
-const engines={
- google:q=>'https://www.google.com/search?q='+encodeURIComponent(q),
- bing:q=>'https://www.bing.com/search?q='+encodeURIComponent(q),
- ddg:q=>'https://duckduckgo.com/?q='+encodeURIComponent(q),
- brave:q=>'https://search.brave.com/search?q='+encodeURIComponent(q),
- ecosia:q=>'https://www.ecosia.org/search?q='+encodeURIComponent(q),
- startpage:q=>'https://www.startpage.com/sp/search?query='+encodeURIComponent(q),
- qwant:q=>'https://www.qwant.com/?q='+encodeURIComponent(q)
-};
-const form=document.getElementById('searchForm'),input=document.getElementById('query'),engine=document.getElementById('engine');
-engine.value=localStorage.getItem('opera-engine')||'google';
-engine.addEventListener('change',()=>localStorage.setItem('opera-engine',engine.value));
-function looksLikeUrl(v){return /^https?:\/\//i.test(v)||(/^[\w-]+(\.[\w-]+)+(:\d+)?(\/.*)?$/i.test(v)&&!v.includes(' '));}
-form.addEventListener('submit',e=>{
- e.preventDefault();const q=input.value.trim();if(!q){input.focus();return;}
- const target=looksLikeUrl(q)?(/^https?:\/\//i.test(q)?q:'https://'+q):engines[engine.value](q);
- window.open(target,'_blank','noopener');
+const form=document.getElementById('searchForm');
+const input=document.getElementById('query');
+const panel=document.getElementById('resultsPanel');
+const heading=document.getElementById('resultsHeading');
+const list=document.getElementById('resultsList');
+function showMessage(message){
+ panel.hidden=false; heading.textContent='WYNIKI WYSZUKIWANIA'; list.replaceChildren();
+ const box=document.createElement('div'); box.className='search-message'; box.textContent=message; list.appendChild(box);
+}
+function hostOf(value){try{return new URL(value).hostname.replace(/^www\\./,'')}catch{return value}}
+function renderResults(data){
+ panel.hidden=false; heading.textContent=data.results.length+' WYNIKÓW DLA: '+data.query; list.replaceChildren();
+ if(!data.results.length){showMessage(data.message||'Nie znaleziono wyników.');return;}
+ for(const item of data.results){
+  const link=document.createElement('a'); link.className='result'; link.href=item.url; link.target='_blank'; link.rel='noopener noreferrer';
+  const title=document.createElement('span'); title.className='result-title'; title.textContent=item.title;
+  const url=document.createElement('span'); url.className='result-url'; url.textContent=hostOf(item.url);
+  const snippet=document.createElement('span'); snippet.className='result-snippet'; snippet.textContent=item.snippet||'Otwórz stronę, aby zobaczyć więcej.';
+  link.append(title,url,snippet); list.appendChild(link);
+ }
+}
+form.addEventListener('submit',async e=>{
+ e.preventDefault(); const q=input.value.trim(); if(!q){input.focus();return;}
+ showMessage('Szukam w internecie…');
+ const button=form.querySelector('button'); button.disabled=true; button.textContent='SZUKAM…';
+ try{
+  const response=await fetch('/api/search?q='+encodeURIComponent(q),{headers:{'Accept':'application/json'}});
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'Wystąpił błąd wyszukiwania.');
+  renderResults(data);
+ }catch(error){showMessage(error.message||'Nie udało się połączyć z wyszukiwarką.');}
+ finally{button.disabled=false;button.textContent='SZUKAJ ↗';}
 });
 input.addEventListener('keydown',e=>{if(e.key==='Escape')input.value='';});
 </script></body></html>

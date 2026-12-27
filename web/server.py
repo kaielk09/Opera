@@ -5,7 +5,7 @@ from html.parser import HTMLParser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import parse_qs, quote_plus, unquote, urlsplit
+from urllib.parse import parse_qs, quote_plus, urlsplit
 from urllib.request import Request, urlopen
 
 class DuckDuckGoParser(HTMLParser):
@@ -61,7 +61,7 @@ def search_web(query):
         if parts.netloc.endswith("duckduckgo.com"):
             redirected = parse_qs(parts.query).get("uddg", [])
             if redirected:
-                href = unquote(redirected[0])
+                href = redirected[0]
         if href.startswith("//"):
             href = "https:" + href
         if urlsplit(href).scheme not in ("http", "https"):

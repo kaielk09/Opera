@@ -37,7 +37,7 @@ footer{margin-top:42px;color:#747987;font-size:11px}.footlinks{display:flex;just
 <form class="search" id="searchForm">
 <input id="query" autocomplete="off" placeholder="Wpisz, czego szukasz w internecie..." aria-label="Szukaj lub wpisz adres">
 <button type="submit">SZUKAJ ↗</button></form>
-<div class="hint">Wyniki wyszukiwania pojawią się tutaj. Wyszukiwarka: DuckDuckGo.</div>
+<div class="hint">Wyniki pojawią się tutaj. Kliknij wynik, aby przejść do wybranej strony.</div>
 <section id="resultsPanel" class="results-panel" hidden aria-live="polite">
 <div class="results-heading" id="resultsHeading"></div><div id="resultsList"></div>
 </section>
@@ -65,7 +65,7 @@ function renderResults(data){
  panel.hidden=false; heading.textContent=data.results.length+' WYNIKÓW DLA: '+data.query; list.replaceChildren();
  if(!data.results.length){showMessage(data.message||'Nie znaleziono wyników.');return;}
  for(const item of data.results){
-  const link=document.createElement('a'); link.className='result'; link.href=item.url; link.target='_blank'; link.rel='noopener noreferrer';
+  const link=document.createElement('a'); link.className='result'; link.href=item.url; link.target='_self';
   const title=document.createElement('span'); title.className='result-title'; title.textContent=item.title;
   const url=document.createElement('span'); url.className='result-url'; url.textContent=hostOf(item.url);
   const snippet=document.createElement('span'); snippet.className='result-snippet'; snippet.textContent=item.snippet||'Otwórz stronę, aby zobaczyć więcej.';

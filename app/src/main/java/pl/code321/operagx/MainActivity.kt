@@ -21,6 +21,21 @@ class MainActivity : Activity() {
     private lateinit var home: LinearLayout
     private lateinit var browser: LinearLayout
     private lateinit var progress: ProgressBar
+    private lateinit var engineButton: TextView
+    private val engines = linkedMapOf(
+        "Google" to "https://www.google.com/search?q=%s",
+        "Bing" to "https://www.bing.com/search?q=%s",
+        "DuckDuckGo" to "https://duckduckgo.com/?q=%s",
+        "Yahoo" to "https://search.yahoo.com/search?p=%s",
+        "Brave Search" to "https://search.brave.com/search?q=%s",
+        "Ecosia" to "https://www.ecosia.org/search?q=%s",
+        "Startpage" to "https://www.startpage.com/sp/search?query=%s",
+        "Qwant" to "https://www.qwant.com/?q=%s",
+        "Yandex" to "https://yandex.com/search/?text=%s"
+    )
+    private var selectedEngine: String
+        get() = prefs.getString("search_engine", "Google") ?: "Google"
+        set(value) { prefs.edit().putString("search_engine", value).apply() }
     private var tabCount = 1
     private val red = Color.rgb(250, 45, 70)
     private val bg = Color.rgb(13, 14, 18)
@@ -63,6 +78,16 @@ class MainActivity : Activity() {
             }
         }
         addressRow.addView(address, LinearLayout.LayoutParams(0, 48, 1f))
+        engineButton = TextView(this).apply {
+            text = selectedEngine + " ▾"
+            textSize = 12f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            setPadding(9, 12, 9, 12)
+            setBackgroundColor(panel)
+            setOnClickListener { chooseSearchEngine() }
+        }
+        addressRow.addView(engineButton)
         addressRow.addView(action("➜") { navigate(address.text.toString()) })
         root.addView(addressRow)
 
@@ -173,13 +198,27 @@ class MainActivity : Activity() {
         val url = when {
             value.startsWith("https://") || value.startsWith("http://") -> value
             value.contains(".") && !value.contains(" ") -> "https://$value"
-            else -> "https://www.google.com/search?q=" + java.net.URLEncoder.encode(value, "UTF-8")
+            else -> (engines[selectedEngine] ?: engines["Google"]!!).replace("%s", java.net.URLEncoder.encode(value, "UTF-8"))
         }
         home.visibility = View.GONE
         browser.visibility = View.VISIBLE
         web.loadUrl(url)
         (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager)
             .hideSoftInputFromWindow(address.windowToken, 0)
+    }
+
+    private fun chooseSearchEngine() {
+        val names = engines.keys.toTypedArray()
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Choose search engine")
+            .setSingleChoiceItems(names, names.indexOf(selectedEngine).coerceAtLeast(0)) { dialog, which ->
+                selectedEngine = names[which]
+                engineButton.text = selectedEngine + " ▾"
+                dialog.dismiss()
+                Toast.makeText(this, "$selectedEngine selected", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun showHome() {
@@ -196,23 +235,24 @@ class MainActivity : Activity() {
     }
 
     private fun showMenu() {
-        val items = arrayOf("Bookmarks", "GX settings", "Reload", "Home")
+        val items = arrayOf("Search engine", "Bookmarks", "GX settings", "Reload", "Home")
         android.app.AlertDialog.Builder(this)
             .setTitle("Opera GX")
             .setItems(items) { _, which ->
                 when (which) {
-                    0 -> {
+                    0 -> chooseSearchEngine()
+                    1 -> {
                         val saved = prefs.getString("bookmarks", "") ?: ""
                         val urls = saved.lines().filter { it.isNotBlank() }.distinct()
                         if (urls.isEmpty()) Toast.makeText(this, "No bookmarks yet", Toast.LENGTH_SHORT).show()
                         else android.app.AlertDialog.Builder(this).setTitle("Bookmarks")
                             .setItems(urls.toTypedArray()) { _, index -> navigate(urls[index]) }.show()
                     }
-                    1 -> android.app.AlertDialog.Builder(this).setTitle("GX settings")
+                    2 -> android.app.AlertDialog.Builder(this).setTitle("GX settings")
                         .setMessage("Dark GX theme is enabled. Safe Browsing is enabled in Android WebView. More GX controls will be added in later versions.")
                         .setPositiveButton("OK", null).show()
-                    2 -> if (browser.visibility == View.VISIBLE) web.reload()
-                    3 -> showHome()
+                    3 -> if (browser.visibility == View.VISIBLE) web.reload()
+                    4 -> showHome()
                 }
             }.show()
     }

@@ -80,7 +80,6 @@ function openInside(url,title){
 }
 document.getElementById('backHome').addEventListener('click',()=>{frame.src='about:blank';viewer.classList.remove('active');});
 document.getElementById('reloadPage').addEventListener('click',()=>{try{frame.contentWindow.location.reload();}catch{frame.src=frame.src;}});
-frame.addEventListener('load',()=>{if(frame.src!=='about:blank'){viewerNote.classList.add('show');}});
 function showMessage(message){
  panel.hidden=false; heading.textContent='WYNIKI WYSZUKIWANIA'; list.replaceChildren();
  const box=document.createElement('div'); box.className='search-message'; box.textContent=message; list.appendChild(box);

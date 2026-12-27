@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101116"><title>Opera — Twoja przestrzeń w sieci</title>
+<style>
+:root{color-scheme:dark;--bg:#101116;--panel:#191b23;--panel2:#222530;--red:#ff3152;--text:#f4f5f8;--muted:#9ba0ad}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 12%,#33202a 0,#17151c 34%,var(--bg) 72%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #ffffff12;background:#111218c9;backdrop-filter:blur(16px)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:1.8px}.logo{width:36px;height:36px;border:4px solid var(--red);border-radius:50%;display:grid;place-items:center;box-shadow:0 0 24px #ff315244}.logo:after{content:"";width:13px;height:6px;border-radius:50%;background:var(--red)}
+.status{font-size:12px;color:#a8e7bd;display:flex;gap:8px;align-items:center}.dot{width:7px;height:7px;border-radius:50%;background:#48d88a;box-shadow:0 0 12px #48d88a}
+main{width:min(920px,calc(100% - 32px));margin:0 auto;padding:clamp(54px,12vh,112px) 0 50px;text-align:center}
+.eyebrow{color:var(--red);font-size:11px;font-weight:800;letter-spacing:3px;text-transform:uppercase}
+h1{font-size:clamp(38px,8vw,66px);line-height:1.04;letter-spacing:-2.8px;margin:12px 0;font-weight:850}h1 span{color:var(--red)}
+.subtitle{color:var(--muted);margin:0 auto 34px;max-width:520px}
+.search{display:flex;gap:8px;padding:8px;background:#1a1c25;border:1px solid #3a3d49;border-radius:17px;box-shadow:0 18px 70px #0008;max-width:760px;margin:auto}
+input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:var(--text);padding:13px 12px;font:inherit;font-size:16px}
+select{max-width:145px;background:var(--panel2);border:1px solid #393d49;color:var(--text);border-radius:11px;padding:0 10px;font-weight:650}
+button{border:0;border-radius:11px;background:var(--red);color:white;padding:0 22px;font-weight:800;font-size:14px;cursor:pointer;transition:.18s}button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.hint{font-size:12px;color:#858b99;margin:12px 0 42px}.section-title{text-align:left;font-size:12px;color:#aeb3bf;letter-spacing:1.5px;font-weight:800;margin:0 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:left}.tile{min-height:112px;padding:17px;border-radius:15px;background:linear-gradient(145deg,#222530,#181a22);border:1px solid #ffffff12;text-decoration:none;color:var(--text);transition:.18s}
+.tile:hover{border-color:#ff315277;transform:translateY(-3px)}.tile b{display:block;font-size:15px;margin:10px 0 2px}.tile small{color:var(--muted);font-size:11px}.glyph{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#ff31521a;color:#ff7187;font-weight:900}
+footer{margin-top:42px;color:#747987;font-size:11px}.footlinks{display:flex;justify-content:center;gap:18px;margin-top:8px}.footlinks a{color:#a1a6b2;text-decoration:none}
+@media(max-width:620px){header{padding:0 15px}.status{font-size:10px}main{padding-top:68px}.search{flex-wrap:wrap;border-radius:14px}.search input{flex-basis:100%;padding:11px 9px}.search select{height:44px;flex:1;max-width:none}.search button{height:44px}.tiles{grid-template-columns:repeat(2,1fr)}h1{letter-spacing:-1.7px}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo"></div><span>OPERA</span></div><div class="status"><i class="dot"></i> SILNIK ONLINE</div></header>
+<main>
+<div class="eyebrow">Twoja przestrzeń w sieci</div><h1>Otwórz świat.<br><span>Bez granic.</span></h1>
+<p class="subtitle">Szukaj, odkrywaj i przechodź do ulubionych stron. Wybierz wyszukiwarkę i wpisz, czego szukasz.</p>
+<form class="search" id="searchForm">
+<input id="query" autocomplete="off" placeholder="Szukaj w internecie lub wpisz adres..." aria-label="Szukaj lub wpisz adres">
+<select id="engine" aria-label="Wyszukiwarka">
+<option value="google">Google</option><option value="bing">Bing</option><option value="ddg">DuckDuckGo</option><option value="brave">Brave</option><option value="ecosia">Ecosia</option><option value="startpage">Startpage</option><option value="qwant">Qwant</option>
+</select><button type="submit">SZUKAJ ↗</button></form>
+<div class="hint">Wyniki otworzą się w nowej karcie. Możesz też wpisać adres strony, np. wikipedia.org</div>
+<div class="section-title">SZYBKI DOSTĘP</div>
+<div class="tiles">
+<a class="tile" href="https://www.youtube.com" target="_blank" rel="noopener"><span class="glyph">▶</span><b>YouTube</b><small>Filmy i kanały</small></a>
+<a class="tile" href="https://www.twitch.tv" target="_blank" rel="noopener"><span class="glyph">◈</span><b>Twitch</b><small>Transmisje na żywo</small></a>
+<a class="tile" href="https://github.com" target="_blank" rel="noopener"><span class="glyph">⌘</span><b>GitHub</b><small>Projekty i kod</small></a>
+<a class="tile" href="https://www.wikipedia.org" target="_blank" rel="noopener"><span class="glyph">W</span><b>Wikipedia</b><small>Wiedza i informacje</small></a>
+</div>
+<footer>OPERA WEB ENGINE · TERMUX + CLOUDFLARE TUNNEL<div class="footlinks"><a href="https://www.google.com" target="_blank" rel="noopener">Google</a><a href="https://duckduckgo.com" target="_blank" rel="noopener">Prywatne wyszukiwanie</a></div></footer>
+</main>
+<script>
+const engines={
+ google:q=>'https://www.google.com/search?q='+encodeURIComponent(q),
+ bing:q=>'https://www.bing.com/search?q='+encodeURIComponent(q),
+ ddg:q=>'https://duckduckgo.com/?q='+encodeURIComponent(q),
+ brave:q=>'https://search.brave.com/search?q='+encodeURIComponent(q),
+ ecosia:q=>'https://www.ecosia.org/search?q='+encodeURIComponent(q),
+ startpage:q=>'https://www.startpage.com/sp/search?query='+encodeURIComponent(q),
+ qwant:q=>'https://www.qwant.com/?q='+encodeURIComponent(q)
+};
+const form=document.getElementById('searchForm'),input=document.getElementById('query'),engine=document.getElementById('engine');
+engine.value=localStorage.getItem('opera-engine')||'google';
+engine.addEventListener('change',()=>localStorage.setItem('opera-engine',engine.value));
+function looksLikeUrl(v){return /^https?:\/\//i.test(v)||(/^[\w-]+(\.[\w-]+)+(:\d+)?(\/.*)?$/i.test(v)&&!v.includes(' '));}
+form.addEventListener('submit',e=>{
+ e.preventDefault();const q=input.value.trim();if(!q){input.focus();return;}
+ const target=looksLikeUrl(q)?(/^https?:\/\//i.test(q)?q:'https://'+q):engines[engine.value](q);
+ window.open(target,'_blank','noopener');
+});
+input.addEventListener('keydown',e=>{if(e.key==='Escape')input.value='';});
+</script></body></html>

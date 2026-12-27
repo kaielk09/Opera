@@ -1,17 +1,10 @@
-# Opera GX for Android — Termux project
+# Opera GX-inspired Android browser
 
-An independent Android browser project inspired by Opera GX's gaming-focused visual style. This is not the official Opera GX browser and does not contain Opera's proprietary code, branding assets, or Chromium engine.
+An independent Android browser project inspired by Opera GX's dark gaming style. It is not the official Opera GX app and does not use Opera's proprietary code.
 
-## Build
-The Android APK is built by GitHub Actions on every push to `main`.
+## Install and launch from Termux
 
-1. Open **Actions** in this repository.
-2. Select **Build Android APK**.
-3. Download the `opera-gx-android-debug` artifact from a successful run.
-4. Install the APK on Android.
-
-## Termux
-Termux is used to clone, update, inspect, and trigger builds. The browser itself is a native Android application and runs outside Termux after APK installation.
+After GitHub Actions has completed a successful build, run:
 
 ```bash
 pkg update -y
@@ -21,13 +14,29 @@ cd Opera
 bash termux.sh
 ```
 
-## Current starter features
-- Dark GX-inspired interface with red accent
-- Address/search bar and WebView browsing
-- Back, forward, reload, home and tab counter controls
-- Start page shortcuts
-- Bookmark current page
-- Basic browser preferences and safe browsing
-- GitHub Actions APK build
+The script downloads the latest APK, opens Android's normal installation screen, waits for you to confirm installation, and then launches the browser automatically.
 
-This is a foundation, not a feature-for-feature copy of Opera GX. Features such as sync, GX Mods, full ad blocking, VPN, and Chromium-level controls require separate implementation and testing.
+After installation, open it again from Termux with:
+
+```bash
+cd Opera
+bash termux.sh start
+```
+
+To update it, run:
+
+```bash
+bash termux.sh update
+```
+
+## Important
+
+The browser window is a native Android application. Termux is the command launcher and installer; it does not embed the Android app inside a Linux desktop window. No Termux:X11 setup is required.
+
+## Current browser foundation
+
+- Android WebView-based web browsing
+- Address bar and selectable search providers
+- GX-inspired dark interface and red accent
+- Home shortcuts, bookmarks, back/forward and reload
+- APK build through GitHub Actions

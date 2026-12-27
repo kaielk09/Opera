@@ -72,6 +72,9 @@ class MainActivity : Activity() {
         }
         root.addView(progress, LinearLayout.LayoutParams(-1, 3))
 
+        home = buildHome()
+        root.addView(home, LinearLayout.LayoutParams(-1, 0, 1f))
+
         browser = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         web = WebView(this).apply {
             setBackgroundColor(bg)
@@ -101,7 +104,6 @@ class MainActivity : Activity() {
         browser.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(browser, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        home = buildHome()
         browser.visibility = View.GONE
         root.addView(bottomBar())
         setContentView(root)
@@ -195,7 +197,7 @@ class MainActivity : Activity() {
 
     private fun showMenu() {
         val items = arrayOf("Bookmarks", "GX settings", "Reload", "Home")
-        androidx.appcompat.app.AlertDialog.Builder(this)
+        android.app.AlertDialog.Builder(this)
             .setTitle("Opera GX")
             .setItems(items) { _, which ->
                 when (which) {
@@ -203,10 +205,10 @@ class MainActivity : Activity() {
                         val saved = prefs.getString("bookmarks", "") ?: ""
                         val urls = saved.lines().filter { it.isNotBlank() }.distinct()
                         if (urls.isEmpty()) Toast.makeText(this, "No bookmarks yet", Toast.LENGTH_SHORT).show()
-                        else androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Bookmarks")
+                        else android.app.AlertDialog.Builder(this).setTitle("Bookmarks")
                             .setItems(urls.toTypedArray()) { _, index -> navigate(urls[index]) }.show()
                     }
-                    1 -> androidx.appcompat.app.AlertDialog.Builder(this).setTitle("GX settings")
+                    1 -> android.app.AlertDialog.Builder(this).setTitle("GX settings")
                         .setMessage("Dark GX theme is enabled. Safe Browsing is enabled in Android WebView. More GX controls will be added in later versions.")
                         .setPositiveButton("OK", null).show()
                     2 -> if (browser.visibility == View.VISIBLE) web.reload()

@@ -54,7 +54,7 @@ start_engine() {
   echo "[INFO] Skopiuj adres https://....trycloudflare.com z komunikatu poniżej."
   echo "[INFO] CTRL+C zatrzymuje tunel i serwer."
   echo
-  cloudflared tunnel --no-autoupdate --url "$URL"
+  cloudflared tunnel --no-autoupdate --protocol http2 --url "$URL"
 }
 case "$CMD" in
   start|run) banner; install_dependencies; start_engine ;;

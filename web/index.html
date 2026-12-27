@@ -65,7 +65,7 @@ function renderResults(data){
  panel.hidden=false; heading.textContent=data.results.length+' WYNIKÓW DLA: '+data.query; list.replaceChildren();
  if(!data.results.length){showMessage(data.message||'Nie znaleziono wyników.');return;}
  for(const item of data.results){
-  const link=document.createElement('a'); link.className='result'; link.href=item.url; link.target='_self';
+  const link=document.createElement('a'); link.className='result'; link.href='/go?url='+encodeURIComponent(item.url); link.target='_self';
   const title=document.createElement('span'); title.className='result-title'; title.textContent=item.title;
   const url=document.createElement('span'); url.className='result-url'; url.textContent=hostOf(item.url);
   const snippet=document.createElement('span'); snippet.className='result-snippet'; snippet.textContent=item.snippet||'Otwórz stronę, aby zobaczyć więcej.';

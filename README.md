@@ -1,42 +1,28 @@
-# Opera GX-inspired Android browser
+# Opera Web Engine
 
-An independent Android browser project inspired by Opera GX's dark gaming style. It is not the official Opera GX app and does not use Opera's proprietary code.
+Webowy interfejs startowy i wyszukiwarka uruchamiane w Termux jako lokalny serwer WWW i udostępniane przez Cloudflare Quick Tunnel.
 
-## Install and launch from Termux
+## Start w Termux
 
-After GitHub Actions has completed a successful build, run:
+    pkg update -y
+    pkg install git -y
+    git clone https://github.com/kaielk09/Opera.git
+    cd Opera
+    bash termux.sh
 
-```bash
-pkg update -y
-pkg install git curl -y
-git clone https://github.com/kaielk09/Opera.git
-cd Opera
-bash termux.sh
-```
+Skrypt instaluje Pythona i Cloudflared (z repozytorium TUR), uruchamia silnik na 127.0.0.1:8765 i tworzy Cloudflare Quick Tunnel. W terminalu pojawi się publiczny adres https://....trycloudflare.com. Otwórz go w przeglądarce telefonu.
 
-The script downloads the latest APK, opens Android's normal installation screen, waits for you to confirm installation, and then launches the browser automatically.
+Ponowne uruchomienie: bash termux.sh start
+Instalacja zależności: bash termux.sh install
+Zatrzymanie: CTRL+C.
 
-After installation, open it again from Termux with:
+## Funkcje
 
-```bash
-cd Opera
-bash termux.sh start
-```
+- Ciemna strona startowa z czerwonym akcentem.
+- Google, Bing, DuckDuckGo, Brave, Ecosia, Startpage i Qwant.
+- Rozpoznawanie adresów stron i szybki dostęp do popularnych witryn.
+- Zapamiętywanie wybranej wyszukiwarki.
 
-To update it, run:
+## Ważne
 
-```bash
-bash termux.sh update
-```
-
-## Important
-
-The browser window is a native Android application. Termux is the command launcher and installer; it does not embed the Android app inside a Linux desktop window. No Termux:X11 setup is required.
-
-## Current browser foundation
-
-- Android WebView-based web browsing
-- Address bar and selectable search providers
-- GX-inspired dark interface and red accent
-- Home shortcuts, bookmarks, back/forward and reload
-- APK build through GitHub Actions
+To webowy interfejs startowy i wyszukiwarka, a nie pełny silnik Chromium. Wyniki wyszukiwania i odwiedzane strony otwierają się w nowej karcie przeglądarki. Cloudflare Quick Tunnel udostępnia stronę publicznie — każdy, kto ma aktywny link, może ją otworzyć. Nie umieszczaj w tym serwerze prywatnych plików ani danych.

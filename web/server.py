@@ -87,6 +87,18 @@ class Handler(SimpleHTTPRequestHandler):
         if path.path == "/health":
             self.send_json(200, {"status": "ok", "engine": "opera-termux", "search": "ready"})
             return
+        if path.path == "/go":
+            destination = parse_qs(path.query).get("url", [""])[0].strip()
+            target = urlsplit(destination)
+            if target.scheme not in ("http", "https") or not target.netloc:
+                self.send_error(400, "Invalid destination URL")
+                return
+            self.send_response(302)
+            self.send_header("Location", destination)
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            print(f"[NAV] Redirecting to {target.netloc}", flush=True)
+            return
         if path.path == "/api/search":
             query = parse_qs(path.query).get("q", [""])[0].strip()
             if not query:
